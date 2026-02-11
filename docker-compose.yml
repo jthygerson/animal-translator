@@ -1,0 +1,7 @@
+services:
+  animal-translator:
+    build: .
+    container_name: animal-translator
+    ports:
+      - "8080:80"
+    restart: unless-stopped

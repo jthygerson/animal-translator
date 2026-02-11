@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animal Translator — Hear What They're Really Saying</title>
+  <meta name="description"
+    content="A fun web app that translates animal sounds into human language. Select your animal, record a sound, and discover what they're really saying!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- ───── Landing / Splash ───── -->
+  <div id="splash-screen" class="splash">
+    <div class="splash-content">
+      <div class="splash-icon">🐾</div>
+      <h1 class="splash-title">Animal Translator</h1>
+      <p class="splash-subtitle">Hear what they're <em>really</em> saying</p>
+      <button id="btn-start" class="btn btn-primary btn-glow">Get Started</button>
+    </div>
+    <div class="splash-animals">
+      <span class="floating-emoji" style="--delay:0s;--x:10%;--y:20%">🐶</span>
+      <span class="floating-emoji" style="--delay:1.2s;--x:80%;--y:15%">🐱</span>
+      <span class="floating-emoji" style="--delay:0.6s;--x:25%;--y:70%">🐦</span>
+      <span class="floating-emoji" style="--delay:1.8s;--x:70%;--y:75%">🐴</span>
+      <span class="floating-emoji" style="--delay:0.3s;--x:50%;--y:40%">🐄</span>
+    </div>
+  </div>
+
+  <!-- ───── Main App ───── -->
+  <div id="app" class="app hidden">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="logo-icon">🐾</span>
+        <span class="logo-text">Animal Translator</span>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-theme" class="btn-icon" aria-label="Toggle theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button id="btn-settings" class="btn-icon" aria-label="Open settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Animal quick-select bar -->
+    <nav id="animal-bar" class="animal-bar" aria-label="Select an animal">
+      <!-- populated by JS -->
+    </nav>
+
+    <!-- Main content area -->
+    <main class="main-content">
+
+      <!-- Visualiser + Record -->
+      <section id="recorder-section" class="recorder-section">
+        <canvas id="visualiser" class="visualiser" aria-label="Audio waveform visualiser"></canvas>
+
+        <div class="recorder-controls">
+          <button id="btn-record" class="btn-record" aria-label="Record">
+            <span class="record-icon"></span>
+          </button>
+          <p id="recorder-status" class="recorder-status">Tap to record</p>
+          <p id="recorder-timer" class="recorder-timer hidden">0:00</p>
+        </div>
+      </section>
+
+      <!-- Playback bar (shown after recording) -->
+      <section id="playback-section" class="playback-section hidden">
+        <button id="btn-play" class="btn btn-secondary btn-sm" aria-label="Play recorded audio">▶ Play</button>
+        <button id="btn-rerecord" class="btn btn-ghost btn-sm" aria-label="Re-record">↻ Re-record</button>
+        <button id="btn-translate" class="btn btn-primary btn-sm btn-glow" aria-label="Translate">🔮 Translate</button>
+      </section>
+
+      <!-- Translation result -->
+      <section id="result-section" class="result-section hidden">
+        <div class="result-card">
+          <div id="result-avatar" class="result-avatar"></div>
+          <div id="result-text-container" class="result-text-container">
+            <blockquote id="result-text" class="result-text"></blockquote>
+          </div>
+          <div class="result-meta">
+            <span id="result-mood" class="mood-badge"></span>
+            <span id="result-rhythm" class="rhythm-badge"></span>
+            <span id="result-confidence" class="confidence-badge"></span>
+          </div>
+          <div class="result-actions">
+            <button id="btn-share-image" class="btn btn-primary btn-sm result-share-btn" aria-label="Share as image">
+              🖼️ Share as Image
+            </button>
+            <button id="btn-share" class="btn btn-secondary btn-sm result-share-btn" aria-label="Copy translation">
+              📋 Copy Text
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Translation History -->
+      <section id="history-section" class="history-section">
+        <div class="history-header">
+          <h2 class="history-title">Translation History</h2>
+          <button id="btn-clear-history" class="btn btn-ghost btn-xs" aria-label="Clear history">Clear</button>
+        </div>
+        <ul id="history-list" class="history-list">
+          <!-- populated by JS -->
+        </ul>
+        <p id="history-empty" class="history-empty">
+          <span class="history-empty-icon">🐾</span>
+          No translations yet — give it a try!
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- ───── Settings Modal ───── -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button id="btn-close-settings" class="btn-icon" aria-label="Close settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Mic picker -->
+        <label class="setting-label" for="mic-select">Microphone</label>
+        <select id="mic-select" class="setting-select"></select>
+        <p id="mic-error" class="setting-hint error hidden"></p>
+
+        <!-- Animal (mirrors the bar, but in settings too) -->
+        <label class="setting-label" for="animal-select">Animal</label>
+        <select id="animal-select" class="setting-select"></select>
+
+        <!-- Max duration -->
+        <label class="setting-label" for="max-duration">Max recording (seconds)</label>
+        <input id="max-duration" class="setting-input" type="number" min="3" max="30" value="10" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── Permission prompt ───── -->
+  <div id="permission-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true"
+    aria-label="Microphone permission">
+    <div class="modal permission-modal">
+      <div class="permission-icon">🎙️</div>
+      <h2>Microphone Access</h2>
+      <p>We need your microphone to listen to animal sounds. All audio is processed locally — nothing is sent to any
+        server.</p>
+      <button id="btn-grant-mic" class="btn btn-primary btn-glow">Allow Microphone</button>
+      <p id="permission-denied-msg" class="setting-hint error hidden">
+        Microphone access was denied. Please enable it in your browser settings and reload.
+      </p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
